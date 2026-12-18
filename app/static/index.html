@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoFixOps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#eef1f7;--panel:#fff;--ink:#101426;--mute:#5b6380;--line:#d8ddeb;--acc:#3b4bff;--accsoft:#e3e6ff;--ok:#0e9f77;--bad:#e5484d;--warn:#e79a12;--pend:#9aa3bd;
+--fh:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Instrument Sans',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace}
+[data-theme=dark]{--paper:#0c1020;--panel:#151a2e;--ink:#eef0fa;--mute:#98a1c4;--line:#262d4a;--accsoft:#22285a;--acc:#7b87ff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--fb)}
+button,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 24px 60px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 0 22px}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px var(--fh);letter-spacing:-.02em}
+.sp{flex:1}.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pushbar{display:flex;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--acc)}
+.pushbar select{border:0;background:var(--panel);padding:10px 12px;min-width:190px;cursor:pointer}
+.pushbar button{border:0;background:var(--acc);color:#fff;font-weight:600;padding:10px 18px;cursor:pointer}
+.pushbar button:hover{filter:brightness(1.1)}
+.icon{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+/* hero line map */
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 28px 10px;overflow:hidden}
+.hero h1{font:800 clamp(26px,4vw,40px)/1.05 var(--fh);letter-spacing:-.03em;margin:0 0 8px}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.meta b{color:var(--ink);font-weight:600}.badge{padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px;color:#fff}
+.mapscroll{overflow-x:auto;margin:8px -8px 0}.mapscroll svg{min-width:760px;width:100%;display:block}
+.lbl{font:600 15px var(--fb);fill:var(--ink);text-anchor:middle}.sub{font:12px var(--fb);fill:var(--mute);text-anchor:middle}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.train{transition:transform 1s cubic-bezier(.6,0,.2,1)}.pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.flow{stroke-dasharray:6 8;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-14}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0;border-block:1px solid var(--line)}
+.stat{padding:18px 22px;border-left:1px solid var(--line)}.stat:first-child{border-left:0;padding-left:0}
+.stat .n{font:800 38px/1 var(--fh);letter-spacing:-.03em}.stat .n small{font-size:18px;color:var(--mute);font-weight:500}
+.stat .t{color:var(--mute);font-size:13px;margin-top:6px}.bars{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:10px}
+.bars i{flex:1;border-radius:2px;background:var(--ok);height:100%}.bars i.f{background:var(--bad);height:55%}
+/* workspace */
+.work{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;max-height:640px;overflow:auto}
+.list h2,.diag h2,.logbox h2{font:700 16px var(--fh);margin:10px 12px}
+.row{display:grid;grid-template-columns:14px 1fr auto;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px 12px;cursor:pointer}
+.row:hover{background:var(--paper)}.row[aria-current=true]{background:var(--accsoft)}
+.row .m{font-weight:600;font-size:14px;line-height:1.25}.row .b{font:12px var(--fm);color:var(--mute)}.row .r{font-size:12px;color:var(--mute);text-align:right}
+.rd{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.logbox{background:#0d1122;color:#d7dcf5;border-radius:18px;padding:6px 0 14px;overflow:hidden}.logbox h2{color:#fff}
+.logbox pre{margin:0;font:12.5px/1.7 var(--fm);overflow:auto;max-height:520px}
+.ln{display:flex;padding:0 16px}.ln span:first-child{width:32px;color:#59618a;user-select:none;flex:none}.ln.err{background:#e5484d26;box-shadow:inset 3px 0 var(--bad);color:#ffb3b5}.ln.ok{color:#7fe3c2}
+.diag{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 20px 20px}.diag h2{margin-left:0}
+.eng{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--acc);background:var(--accsoft);padding:3px 10px;border-radius:999px;font-weight:600}
+.diag h3{font:700 20px/1.2 var(--fh);margin:12px 0 6px}.diag p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.conf{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ring{--p:90;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring b{width:44px;height:44px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:700 14px var(--fh)}
+.file{font:12px var(--fm);padding:6px 12px;background:var(--paper);border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:0}
+.diff{font:12.5px/1.7 var(--fm);border:1px solid var(--line);border-radius:0 0 10px 10px;overflow:auto}
+.diff div{padding:0 12px;white-space:pre}.diff .add{background:#0e9f7722;color:var(--ok)}.diff .del{background:#e5484d1f;color:var(--bad)}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn:disabled{opacity:.6;cursor:default}
+.empty{color:var(--mute);padding:26px 4px}.skel{height:14px;border-radius:7px;background:var(--line);margin:12px 0;animation:pulse 1.2s infinite}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,90px);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:12px;transition:transform .3s;font-weight:600}#toast.show{transform:translate(-50%,0)}
+@media(max-width:980px){.work,.detail{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0;padding-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="10" fill="#3b4bff"/><path d="M9 21a8 8 0 0 1 14-5.3M25 13v4h-4M25 13a8 8 0 0 1-14 5.3M9 21v-4h4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>AutoFixOps</div>
+  <span class="pill"><span class="dot"></span>production-main</span>
+  <span class="pill" id="eng">AI engine ready</span>
+  <div class="sp"></div>
+  <div class="pushbar">
+    <select id="scen" aria-label="Commit type">
+      <option value="zero">Bug: division by zero</option><option value="key">Bug: missing key</option>
+      <option value="module">Bug: missing package</option><option value="clean">Clean commit</option>
+    </select><button id="push">Push commit</button>
+  </div>
+  <button class="icon" id="theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<section class="hero" aria-live="polite">
+  <h1 id="hmsg">Loading</h1>
+  <div class="meta" id="hmeta"></div>
+  <div class="mapscroll"><svg id="map" viewBox="0 0 1000 250" role="img" aria-label="Pipeline stages"></svg></div>
+</section>
+
+<section class="stats" id="stats"></section>
+
+<section class="work">
+  <div class="list"><h2>Recent runs</h2><div id="list"></div></div>
+  <div class="detail"><div class="logbox"><h2 style="margin-left:16px">Test log</h2><pre id="log"></pre></div><div class="diag" id="diag"></div></div>
+</section>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const COL={pending:'var(--pend)',running:'var(--acc)',passed:'var(--ok)',failed:'var(--bad)',skipped:'var(--line)'};
+const X={Commit:90,Build:300,Test:510,Deploy:720,Monitor:910},Y=80,AI={x:615,y:185};
+let runs=[],sel=null,pinned=false;
+const ago=t=>{const s=Date.now()/1e3-t;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':Math.floor(s/3600)+' h ago'};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+
+function station(x,y,st,label,sub){
+  const c=COL[st];
+  let ic=st==='passed'?`<path d="M-6 0l4 4 8-8" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+   :st==='failed'?`<path d="M-5-5l10 10M5-5l-10 10" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`
+   :st==='running'?`<circle r="8" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="14 40" class="spin"/>`
+   :`<circle r="3.5" fill="${c}"/>`;
+  return `<g transform="translate(${x} ${y})"><circle r="22" fill="var(--panel)" stroke="${c}" stroke-width="4"/>${ic}
+  <text class="lbl" y="48">${label}</text><text class="sub" y="66">${sub||''}</text></g>`;
+}
+function renderMap(r){
+  const s=r.stages,names=Object.keys(X);let seg='';
+  names.slice(1).forEach((n,i)=>{const p=names[i];const c=s[p]==='passed'?'var(--ok)':s[p]==='failed'?'var(--bad)':'var(--line)';
+    const live=s[n]==='running';seg+=`<line x1="${X[p]}" y1="${Y}" x2="${X[n]}" y2="${Y}" stroke="${s[p]==='failed'?'var(--line)':c}" stroke-width="8" stroke-linecap="round"/>`+(live?`<line x1="${X[p]}" y1="${Y}" x2="${X[n]}" y2="${Y}" stroke="var(--acc)" stroke-width="4" class="flow"/>`:'')});
+  const ai=r.ai!=='idle',aic=r.ai==='done'?'var(--acc)':'var(--acc)';
+  const branch=ai?`<path d="M${X.Test} ${Y} C ${X.Test+50} ${Y+70},${AI.x-70} ${AI.y},${AI.x} ${AI.y}" fill="none" stroke="${aic}" stroke-width="6" stroke-linecap="round" ${r.ai==='running'?'class="flow"':''}/>`:
+   `<path d="M${X.Test} ${Y} C ${X.Test+50} ${Y+70},${AI.x-70} ${AI.y},${AI.x} ${AI.y}" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>`;
+  const dur={Commit:r.sha,Build:s.Build==='pending'?'':'image built',Test:s.Test==='failed'?'1 failed':s.Test==='passed'?'all green':'',Deploy:s.Deploy==='passed'?'live':s.Deploy==='skipped'?'blocked':'',Monitor:s.Monitor==='passed'?'healthy':''};
+  let st=names.map(n=>station(X[n],Y,s[n],n,dur[n])).join('');
+  const aiSt=r.ai==='running'?'running':r.ai==='done'?'passed':'pending';
+  st+=station(AI.x,AI.y,aiSt,'AI diagnosis',r.ai==='done'?r.diagnosis.engine:r.ai==='running'?'reading the log':'');
+  let tx=X.Commit,ty=Y;const run=names.find(n=>s[n]==='running');
+  if(run){tx=X[run]}else if(r.ai==='running'){tx=AI.x;ty=AI.y}
+  const train=r.status==='running'||r.ai==='running'?`<g class="train" style="transform:translate(${tx}px,${ty-44}px)"><rect x="-17" y="-12" width="34" height="22" rx="8" fill="var(--acc)"/><circle cx="-7" cy="-1" r="3" fill="#fff"/><circle cx="7" cy="-1" r="3" fill="#fff" class="pulse"/><path d="M-5 10l5 7 5-7z" fill="var(--acc)"/></g>`:'';
+  $('map').innerHTML=seg+branch+st+train;
+}
+function renderHero(r){
+  $('hmsg').textContent=r.msg;
+  const lab={running:'Running',passed:'Passed',failed:r.fixed?'Fix applied':'Failed'}[r.status];
+  const c=r.status==='failed'&&r.fixed?'var(--warn)':COL[r.status];
+  $('hmeta').innerHTML=`<span class="badge" style="background:${c}">${lab}</span><span>Run <b>#${r.id}</b></span><span>Branch <b>${r.branch}</b></span><span>By <b>${r.author}</b></span><span>Took <b>${r.duration}s</b></span>`;
+}
+function renderLog(r){
+  $('log').innerHTML=r.log.length?r.log.map((l,i)=>{const e=/Error|FAILED|^E |ERROR/.test(l),k=/PASSED|passed/.test(l)&&!e;
+   return `<div class="ln ${e?'err':k?'ok':''}"><span>${i+1}</span><span>${esc(l)||' '}</span></div>`}).join(''):'<div class="ln"><span></span><span>Waiting for the first stage to finish…</span></div>';
+}
+function renderDiag(r){
+  const d=r.diagnosis,el=$('diag');
+  if(r.status==='running'&&r.ai==='idle'){el.innerHTML='<h2>AI diagnosis</h2><p class="empty">Nothing to diagnose yet. If a test fails, the AI reads the log here.</p>';return}
+  if(r.ai==='running'){el.innerHTML='<h2>AI diagnosis</h2><div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:50%"></div>';return}
+  if(!d){el.innerHTML='<h2>AI diagnosis</h2><p class="empty">All checks passed, so no fix is needed. This build is live and healthy.</p>';return}
+  el.innerHTML=`<h2>AI diagnosis</h2><span class="eng">✦ ${d.engine}</span><h3>${esc(d.title)}</h3><p>${esc(d.cause)}</p>
+  <div class="conf"><div class="ring" style="--p:${d.confidence}"><b>${d.confidence}%</b></div><span style="color:var(--mute);font-size:13px">Confidence. Review the change before you merge it.</span></div>
+  <div class="file">${esc(d.file)}</div><div class="diff">${d.diff.map(x=>`<div class="${x.t}">${{add:'+ ',del:'- ',ctx:'  '}[x.t]}${esc(x.s)}</div>`).join('')}</div>
+  <div class="acts"><button class="btn" id="copy">Copy patch</button><button class="btn pri" id="fix" ${r.fixed?'disabled':''}>${r.fixed?'Fix applied':'Mark fix applied'}</button></div>`;
+  $('copy').onclick=()=>{navigator.clipboard?.writeText(d.diff.filter(x=>x.t!=='del').map(x=>x.s).join('\n'));toast('Patch copied')};
+  $('fix').onclick=async()=>{await fetch(`/api/runs/${r.id}/accept`,{method:'POST'});toast('Fix applied');load()};
+}
+function renderList(){
+  $('list').innerHTML=runs.map(r=>`<button class="row" data-id="${r.id}" aria-current="${r.id===sel}">
+   <span class="rd" style="background:${r.status==='failed'&&r.fixed?'var(--warn)':COL[r.status]}"></span>
+   <span><div class="m">${esc(r.msg)}</div><div class="b">${r.branch} · ${r.sha}</div></span>
+   <span class="r">${r.duration}s<br>${ago(r.started)}</span></button>`).join('');
+  document.querySelectorAll('.row').forEach(b=>b.onclick=()=>{sel=+b.dataset.id;pinned=true;paint()});
+}
+async function renderStats(){
+  const s=await (await fetch('/api/stats')).json();
+  $('stats').innerHTML=`<div class="stat"><div class="n">${s.success}<small>%</small></div><div class="t">Builds passing</div><div class="bars">${s.trend.map(v=>`<i class="${v?'':'f'}"></i>`).join('')}</div></div>
+  <div class="stat"><div class="n">${s.avg}<small>s</small></div><div class="t">Average pipeline time</div></div>
+  <div class="stat"><div class="n">${s.diagnosed}</div><div class="t">Failures diagnosed by AI</div></div>
+  <div class="stat"><div class="n">${s.fixed}<small> / ${s.diagnosed}</small></div><div class="t">AI fixes applied</div></div>`;
+}
+function paint(){
+  const r=runs.find(x=>x.id===sel)||runs[0];if(!r)return;
+  renderHero(r);renderMap(r);renderLog(r);renderDiag(r);renderList();
+}
+async function load(){
+  runs=await (await fetch('/api/runs')).json();
+  if(!pinned)sel=runs[0].id;
+  paint();renderStats();
+}
+$('push').onclick=async()=>{
+  const r=await (await fetch('/api/runs?scenario='+$('scen').value,{method:'POST'})).json();
+  pinned=false;sel=r.id;toast('Commit '+r.sha+' pushed');load();
+};
+$('theme').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'};
+load();setInterval(()=>{if(runs.some(r=>r.status==='running'||r.ai==='running')||Math.random()<.1)load()},900);
+</script>
+</body>
+</html>
